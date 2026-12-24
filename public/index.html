@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brain Gene Expression &amp; Alzheimer's Risk Genes</title>
+  <meta name="description" content="Interactive explorer of Alzheimer's disease GWAS risk gene expression enrichment across 83 Desikan-Killiany human brain regions using the Allen Human Brain Atlas.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-line">
+        <span class="atlas-mark" aria-hidden="true"></span>
+        <span class="eyebrow">Computational Neurogenetics &middot; Desikan-Killiany Atlas</span>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-secondary" href="/results.csv" download="results.csv" id="download-csv-link">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download CSV</span>
+        </a>
+        <a class="btn btn-primary" href="https://github.com/vineet992005kumar-coder/brain-gene-expression" target="_blank" rel="noopener noreferrer" id="github-link">
+          <span>Source &amp; Notebook</span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+        <button type="button" class="btn btn-icon" id="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false">
+          <svg class="icon-sun" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title" tabindex="-1">Alzheimer's Risk Gene Expression Across the Human Brain</h1>
+        <p class="lead">
+          Where in the healthy adult brain are Alzheimer's GWAS risk genes most active?
+          This study compares <strong>474 high-confidence risk genes</strong> (<code>p &lt; 10<sup>&minus;10</sup></code>)
+          against <strong>10,000 matched random gene sets</strong> across all <strong>83 Desikan-Killiany regions</strong>
+          from the Allen Human Brain Atlas.
+        </p>
+      </div>
+
+      <dl class="metrics-strip" aria-label="Study summary metrics">
+        <div class="metric">
+          <dt>Mapped Risk Genes</dt>
+          <dd class="mono" id="stat-genes">474</dd>
+          <dd class="metric-note">of 837 at p &lt; 10<sup>&minus;10</sup> (~57%)</dd>
+        </div>
+        <div class="metric">
+          <dt>Brain Regions</dt>
+          <dd class="mono" id="stat-regions">83</dd>
+          <dd class="metric-note" id="stat-regions-note">68 cortex &middot; 15 subcortex</dd>
+        </div>
+        <div class="metric">
+          <dt>Permutation Null</dt>
+          <dd class="mono" id="stat-perms">10,000</dd>
+          <dd class="metric-note">random sets of 474 genes</dd>
+        </div>
+        <div class="metric">
+          <dt>FDR Significant</dt>
+          <dd class="mono metric-highlight" id="stat-sig">2 / 83</dd>
+          <dd class="metric-note">bilateral transverse temporal</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="section brain-map-section" aria-labelledby="map-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="map-heading">Spatial Z-Score Map</h2>
+          <p class="section-sub">
+            Orthogonal slices (<code>x = &minus;32, y = &minus;25, z = 8</code>) showing each region's enrichment z-score
+            relative to 10,000 random gene lists drawn from the same 15,633-gene expression table.
+          </p>
+        </div>
+        <div class="legend-inline" aria-label="Z-score color scale legend">
+          <span class="mono legend-min">&minus;3.1</span>
+          <span class="colorbar" aria-hidden="true"></span>
+          <span class="mono legend-max">+3.1</span>
+          <span class="legend-caption">Blue: below random &middot; Red: above random</span>
+        </div>
+      </div>
+
+      <figure class="brain-figure">
+        <div class="brain-image-frame">
+          <img
+            src="/brain-zscore.png"
+            alt="Orthogonal brain slices (sagittal x=-32, coronal y=-25, axial z=8) colored by Alzheimer's risk gene enrichment z-score from -3.1 in blue to +3.1 in red, with peak enrichment in the left and right transverse temporal cortex."
+            width="1460"
+            height="700"
+            loading="eager"
+          >
+        </div>
+        <figcaption>
+          Cortical regions consistently show higher z-scores (warm orange to deep crimson), peaking at
+          bilateral <strong>transverse temporal cortex</strong> (left <code>z = 3.13</code>, right <code>z = 3.12</code>,
+          FDR <code>q = 0.041</code>). Subcortical nuclei and brainstem skew negative (cool blue).
+          Exact per-region values appear in the interactive chart and table below.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="section explorer-section" aria-labelledby="chart-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="chart-heading">Regional Enrichment Z-Scores</h2>
+          <p class="section-sub">
+            Select a view below and click or focus any bar to inspect permutation statistics and highlight the region in the full table.
+          </p>
+        </div>
+        <div class="view-tabs" role="group" aria-label="Chart region subset">
+          <button type="button" class="pill-btn" data-chart-view="extremes" aria-pressed="true">Top &amp; Bottom 12</button>
+          <button type="button" class="pill-btn" data-chart-view="all" aria-pressed="false">All 83</button>
+          <button type="button" class="pill-btn" data-chart-view="cortex" aria-pressed="false">Cortex</button>
+          <button type="button" class="pill-btn" data-chart-view="subcortex" aria-pressed="false">Subcortex</button>
+          <button type="button" class="pill-btn" data-chart-view="early-ad" aria-pressed="false">Early AD Focus</button>
+        </div>
+      </div>
+
+      <div class="explorer-layout">
+        <div class="chart-panel">
+          <div class="chart-meta">
+            <span id="chart-subtitle" class="mono">Showing 24 of 83 regions &middot; sorted by z-score</span>
+            <span class="chart-key">
+              <span class="sig-star" aria-hidden="true">&#9733;</span> FDR &lt; 0.05 &nbsp;
+              <span class="borderline-dot" aria-hidden="true">&#9670;</span> Nominal p &lt; 0.05
+            </span>
+          </div>
+          <div class="chart-scroll" id="chart-container" aria-busy="true">
+            <p class="loading-text">Loading enrichment results&hellip;</p>
+          </div>
+        </div>
+
+        <aside class="inspector-panel" id="region-inspector" aria-labelledby="inspector-title">
+          <p class="inspector-eyebrow">Selected Region</p>
+          <h3 id="inspector-title">transversetemporal (L)</h3>
+          <p class="inspector-status" id="inspector-status">
+            <span class="status-badge status-sig">&#9733; FDR significant (q &lt; 0.05)</span>
+          </p>
+          <dl class="inspector-grid">
+            <div>
+              <dt>Atlas ID</dt>
+              <dd class="mono" id="ins-id">33</dd>
+            </div>
+            <div>
+              <dt>Rank</dt>
+              <dd class="mono" id="ins-rank">1 / 83</dd>
+            </div>
+            <div>
+              <dt>Hemisphere</dt>
+              <dd id="ins-hemi">Left (L)</dd>
+            </div>
+            <div>
+              <dt>Structure</dt>
+              <dd id="ins-struct">Cortex</dd>
+            </div>
+            <div>
+              <dt>Z-Score</dt>
+              <dd class="mono strong-val" id="ins-z">+3.128</dd>
+            </div>
+            <div>
+              <dt>Raw p-value</dt>
+              <dd class="mono" id="ins-p">0.0010</dd>
+            </div>
+            <div class="span-two">
+              <dt>FDR-corrected p (q)</dt>
+              <dd class="mono strong-val" id="ins-q">0.0415</dd>
+            </div>
+          </dl>
+          <p class="inspector-note" id="ins-note">
+            Expression of the 474 Alzheimer's risk genes lies 3.13 standard deviations above the random-gene null mean in this region.
+          </p>
+          <div class="quick-picks">
+            <p class="quick-picks-label">Jump to key regions:</p>
+            <div class="quick-pick-buttons" id="quick-picks">
+              <button type="button" class="text-chip" data-region-id="33">transversetemporal L</button>
+              <button type="button" class="text-chip" data-region-id="72">frontalpole R</button>
+              <button type="button" class="text-chip" data-region-id="5">entorhinal L</button>
+              <button type="button" class="text-chip" data-region-id="40">hippocampus L</button>
+              <button type="button" class="text-chip" data-region-id="39">accumbensarea L</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section table-section" aria-labelledby="table-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="table-heading">All 83 Desikan-Killiany Regions</h2>
+          <p class="section-sub">
+            Click any column header to sort numerically or alphabetically. Filter by structure, hemisphere, significance, or region name.
+          </p>
+        </div>
+        <div class="table-count mono" id="table-count">83 regions shown</div>
+      </div>
+
+      <div class="table-controls">
+        <div class="search-field">
+          <label for="region-search">Search region</label>
+          <input id="region-search" type="search" placeholder="e.g. entorhinal, hippocampus, cingulate" autocomplete="off">
+        </div>
+
+        <div class="filter-group" role="group" aria-label="Filter brain regions">
+          <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-btn" data-filter="cortex" aria-pressed="false">Cortex</button>
+          <button type="button" class="filter-btn" data-filter="subcortex" aria-pressed="false">Subcortex</button>
+          <button type="button" class="filter-btn" data-filter="sig" aria-pressed="false">FDR &lt; 0.05</button>
+          <button type="button" class="filter-btn" data-filter="nominal" aria-pressed="false">p &lt; 0.05</button>
+          <button type="button" class="filter-btn" data-filter="L" aria-pressed="false">Left (L)</button>
+          <button type="button" class="filter-btn" data-filter="R" aria-pressed="false">Right (R)</button>
+          <button type="button" class="filter-btn" data-filter="early-ad" aria-pressed="false">Early AD</button>
+        </div>
+      </div>
+
+      <div id="table-status" class="visually-hidden" role="status" aria-live="polite"></div>
+
+      <div tabindex="0" role="region" aria-labelledby="regions-table-caption" class="table-wrapper">
+        <table id="regions-table" class="regions-table">
+          <caption id="regions-table-caption" class="visually-hidden">
+            Permutation enrichment results for Alzheimer's risk genes across 83 Desikan-Killiany brain regions
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" data-type="number" class="num-col">
+                <button type="button" commandfor="regions-table" command="--sort" aria-description="Sortable">
+                  <span>Rank</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="text" class="label-col">
+                <button type="button" commandfor="regions-table" command="--sort" aria-description="Sortable">
+                  <span>Region</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="regions-table" command="--sort" aria-description="Sortable">
+                  <span>Hemi</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="regions-table" command="--sort" aria-description="Sortable">
+                  <span>Structure</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number" class="num-col" aria-sort="descending">
+                <button type="button" commandfor="regions-table" command="--sort" aria-description="Sortable">
+                  <span>Z-Score</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number" class="num-col">
+                <button type="button" commandfor="regions-table" command="--sort" aria-description="Sortable">
+                  <span>Raw p</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number" class="num-col">
+                <button type="button" commandfor="regions-table" command="--sort" aria-description="Sortable">
+                  <span>FDR q</span>
+                  <span class="sort-indicator" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="regions-tbody"></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="table-empty" hidden>No regions match your current search and filter.</p>
+    </section>
+
+    <section class="section notes-section" aria-labelledby="methodology-heading">
+      <div class="two-col">
+        <article class="prose-block">
+          <h2 id="methodology-heading">Methodology &amp; Key Findings</h2>
+          <ol class="pipeline-list">
+            <li>
+              <strong>Gene Expression Atlas:</strong> Allen Human Brain Atlas microarray data processed via
+              <code>abagen</code> with the Desikan-Killiany atlas (83 regions, 15,633 genes) and bidirectional
+              hemisphere mirroring (<code>lr_mirror='bidirectional'</code>), since only 2 of 6 donors include
+              right-hemisphere samples.
+            </li>
+            <li>
+              <strong>GWAS Risk Gene Selection:</strong> 7,464 Alzheimer's disease associations from the GWAS
+              Catalog (<code>MONDO_0004975</code>). Using a strict cutoff of <code>p &lt; 10<sup>&minus;10</sup></code>
+              yielded 837 unique mapped genes, of which <strong>474 (~57%)</strong> matched the expression matrix.
+            </li>
+            <li>
+              <strong>Permutation Test &amp; FDR:</strong> Each region's mean expression across the 474 risk genes
+              was compared against <strong>10,000 random gene sets</strong> of equal size drawn from the same region
+              (eliminating baseline cortex vs. subcortex offset), using the <code>+1</code> p-value estimator and
+              Benjamini-Hochberg FDR correction across all 83 tests.
+            </li>
+          </ol>
+          <p class="finding-callout">
+            <strong>Takeaway:</strong> All top 10 regions by z-score are cortical, yet only left and right
+            <strong>transverse temporal cortex</strong> survive FDR correction (<code>q = 0.041</code>).
+            Eight other cortical regions sit right above the cutoff at <code>q = 0.055</code>, while classic early
+            Alzheimer's regions — <strong>entorhinal cortex</strong> (<code>q = 0.081, 0.084</code>) and
+            <strong>hippocampus</strong> (<code>q = 0.313, 0.307</code>) — are not significant after correction.
+          </p>
+        </article>
+
+        <article class="prose-block">
+          <h2>Important Limitations</h2>
+          <ul class="limitations-list">
+            <li>
+              <strong>Spatial autocorrelation:</strong> Neighboring brain regions share similar gene expression
+              profiles. Treating the 83 regions as independent may overstate significance; a spatial spin test
+              (such as with <code>neuromaps</code>) would provide a stricter null.
+            </li>
+            <li>
+              <strong>Small healthy donor cohort:</strong> Expression comes from 6 healthy adult donors, and right
+              hemisphere coverage relies on bidirectional mirroring from the left hemisphere.
+            </li>
+            <li>
+              <strong>Nearest-gene mapping:</strong> GWAS Catalog entries link variants to the host or nearest
+              gene(s), keeping both flanking genes for intergenic loci. The true causal gene can differ.
+            </li>
+            <li>
+              <strong>Incomplete gene overlap:</strong> Roughly 43% of GWAS genes at <code>p &lt; 10<sup>&minus;10</sup></code>
+              were unavailable after <code>abagen</code> probe filtering, and risk-variant expression in healthy tissue
+              cannot alone establish where disease pathology begins.
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        Data sources: Allen Human Brain Atlas (<code>abagen</code>) &middot; GWAS Catalog (<code>MONDO_0004975</code>).
+      </p>
+      <p>
+        <a href="/results.csv" download="results.csv">Download results.csv</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="https://github.com/vineet992005kumar-coder/brain-gene-expression" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      </p>
+    </div>
+  </footer>
+
+  <div class="chart-tooltip" id="chart-tooltip" role="tooltip" hidden></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

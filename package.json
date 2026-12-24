@@ -1,0 +1,13 @@
+{
+  "name": "brain-gene-expression-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive explorer for Alzheimer's risk gene expression enrichment across 83 human brain regions.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
